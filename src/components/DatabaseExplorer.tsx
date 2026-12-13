@@ -9,6 +9,7 @@ interface DatabaseExplorerProps {
 }
 
 interface OverviewData {
+  dialect?: 'MySQL' | 'SQLite';
   counts: {
     shelter: number;
     animal: number;
@@ -226,6 +227,10 @@ export function DatabaseExplorer({ auth, refreshToken }: DatabaseExplorerProps) 
   }
 
   function loadPresetIntoEditor(presetSql: string) {
+    if (overview?.dialect === 'MySQL') {
+      setCustomSql(presetSql.trim());
+      return;
+    }
     // Convert MySQL sample syntax to SQLite-compatible syntax if needed
     const sqliteFriendly = presetSql
       .replace(/TIMESTAMPDIFF\s*\(\s*YEAR\s*,\s*([^,]+),\s*CURDATE\(\)\s*\)/gi, "CAST((julianday('now') - julianday($1)) / 365.25 AS INTEGER)")
@@ -408,7 +413,7 @@ export function DatabaseExplorer({ auth, refreshToken }: DatabaseExplorerProps) 
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-slate-500">
-              SQLite dialect · View available:{' '}
+              {overview?.dialect ?? 'SQLite'} dialect · View available:{' '}
               <code className="font-mono text-slate-700">available_animals</code>
             </p>
             <div className="flex items-center gap-2">

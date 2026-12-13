@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('browse') }}" class="small text-decoration-none text-success">&larr; Back to Browse Pets</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 border-bottom pb-3 mb-3">
+      <div>
+        <div class="small font-monospace text-muted">Animal ID #{{ animal.animal_id }}</div>
+        <h1 class="h4 fw-semibold mb-1">{{ animal.name }}</h1>
+        <div class="small text-muted">
+          {{ animal.species }} · {{ animal.breed }} · Sex: {{ 'Male' if animal.sex == 'M' else ('Female' if animal.sex == 'F' else 'Not recorded') }}
+        </div>
+      </div>
+      <div>
+        {% if animal.status != 'available' %}
+          <span class="small fw-semibold text-secondary text-uppercase">Adopted</span>
+        {% elif has_approved %}
+          <span class="small fw-semibold text-warning-emphasis text-uppercase">Reserved (Pending Completion)</span>
+        {% else %}
+          <span class="small fw-semibold text-success text-uppercase">Available for Adoption</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row g-3 border-bottom pb-3 mb-3">
+      <div class="col-sm-4">
+        <div class="small text-muted">Listing Date (Intake)</div>
+        <div class="font-monospace fw-medium">{{ animal.intake_date or 'Not recorded' }}</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="small text-muted">Birth Date</div>
+        <div class="font-monospace fw-medium">{{ animal.birth_date or 'Not recorded' }}</div>
+      </div>
+      <div class="col-sm-4">
+        <div class="small text-muted">Days Since Listing</div>
+        <div class="font-monospace fw-medium">{{ animal.days_in_shelter if animal.days_in_shelter is not none else '—' }} days</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <h2 class="h6 fw-semibold">Housing Shelter</h2>
+      <div class="fw-medium">{{ animal.shelter_name }}</div>
+      <div class="small text-muted">{{ animal.shelter_address }}</div>
+      <div class="small font-monospace text-muted">{{ animal.shelter_phone }}</div>
+    </div>
+
+    {% if auth.role != 'staff' %}
+      <div class="bg-light border rounded p-3">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+          <div>
+            <div class="fw-semibold small">Interested in adopting {{ animal.name }}?</div>
+            <div class="small text-muted">
+              {% if animal.status != 'available' %}
+                This animal has already completed adoption.
+              {% elif has_active_app %}
+                You already have an active application for this animal.
+              {% elif reserved_by_other %}
+                This animal already has an approved application and is currently reserved.
+              {% elif auth.role == 'adopter' %}
+                Applying as {{ auth.adopter_name }} ({{ auth.adopter_email }}).
+              {% else %}
+                Sign in as an adopter to submit an adoption application.
+              {% endif %}
+            </div>
+          </div>
+          {% if animal.status == 'available' %}
+            {% if reserved_by_other %}
+              <button type="button" class="btn btn-sm btn-secondary" disabled>Reserved</button>
+            {% elif has_active_app %}
+              <button type="button" class="btn btn-sm btn-secondary" disabled>Application Active</button>
+            {% elif auth.role == 'adopter' %}
+              <form method="post" action="{{ url_for('submit_application', animal_id=animal.animal_id) }}">
+                <button type="submit" class="btn btn-sm btn-success">Submit Application</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('auth_page', tab='adopter', next=request.full_path) }}" class="btn btn-sm btn-success">Sign In to Apply</a>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        {% if my_apps %}
+          <hr class="my-3" />
+          <div class="small fw-semibold mb-1">Your Application History for This Animal</div>
+          <ul class="list-unstyled mb-0 small">
+            {% for app in my_apps %}
+              <li class="d-flex justify-content-between py-1">
+                <span>Application #{{ app.application_id }} · Applied {{ app.apply_date }}</span>
+                <span class="fw-semibold text-capitalize">
+                  {{ app.status }}
+                  {% if app.adoption_date %}
+                    (Completed {{ app.adoption_date }})
+                  {% elif animal.status != 'available' and app.status != 'rejected' %}
+                    <span class="text-warning-emphasis fw-normal">· Adopted by another application</span>
+                  {% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h6 fw-semibold mb-0">Medical &amp; Vaccination Records ({{ medical_records|length }})</h2>
+      {% if not includes_internal_notes %}
+        <span class="small text-muted">Internal notes restricted to staff</span>
+      {% endif %}
+    </div>
+
+    {% if not medical_records %}
+      <p class="small text-muted mb-0">No medical or vaccination entries recorded for this animal yet.</p>
+    {% else %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Visit Date</th>
+              {% if includes_internal_notes %}
+                <th>Diagnosis</th>
+                <th>Treatment</th>
+                <th class="text-end">Cost (NT$)</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in medical_records %}
+              <tr>
+                <td class="font-monospace text-muted">{{ rec.record_no }}</td>
+                <td class="text-capitalize fw-medium">{{ rec.record_type }}</td>
+                <td class="font-monospace">{{ rec.visit_date }}</td>
+                {% if includes_internal_notes %}
+                  <td>{{ rec.diagnosis }}</td>
+                  <td>{{ rec.treatment }}</td>
+                  <td class="text-end font-monospace">{{ "%.2f"|format(rec.cost) }}</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+
+    {% if auth.role == 'staff' %}
+      <form method="post" action="{{ url_for('add_medical_record') }}" class="bg-light border rounded p-3 mt-4">
+        <input type="hidden" name="animal_id" value="{{ animal.animal_id }}" />
+        <div class="small fw-semibold text-uppercase text-secondary mb-2">Add Dated Medical Record (Staff Only)</div>
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label small mb-1">Record Type</label>
+            <select name="record_type" class="form-select form-select-sm">
+              <option value="checkup">Checkup</option>
+              <option value="vaccination">Vaccination</option>
+              <option value="treatment">Treatment</option>
+              <option value="surgery">Surgery</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small mb-1">Visit Date</label>
+            <input type="date" name="visit_date" value="{{ today }}" required class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small mb-1">Cost (NT$)</label>
+            <input type="number" step="0.01" min="0" name="cost" value="0.00" required class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small mb-1">Diagnosis</label>
+            <input type="text" name="diagnosis" required class="form-control form-control-sm" placeholder="Annual rabies booster" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small mb-1">Treatment</label>
+            <input type="text" name="treatment" required class="form-control form-control-sm" placeholder="1ml subcutaneous dose" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-sm btn-dark mt-3">Save Medical Entry</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

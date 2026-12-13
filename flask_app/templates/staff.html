@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="border-bottom pb-3 mb-4">
+  <h1 class="h3 fw-semibold mb-1">Staff Operations Console</h1>
+  <p class="small text-muted mb-0">
+    Signed in as <strong>{{ auth.staff_name }}</strong> · Review oldest pending applications first, record atomic MySQL adoptions, and log medical care.
+  </p>
+</div>
+
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+  <div class="col">
+    <div class="card card-body shadow-sm">
+      <div class="small text-muted">Available Animals</div>
+      <div class="fs-4 fw-semibold font-monospace">{{ "{:,}".format(stats.available_count) }}</div>
+      <div class="small text-muted">{{ "{:,}".format(stats.adopted_count) }} adopted</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card card-body shadow-sm">
+      <div class="small text-muted">Pending Review Queue</div>
+      <div class="fs-4 fw-semibold font-monospace text-warning-emphasis">{{ "{:,}".format(stats.pending_count) }}</div>
+      <div class="small text-muted">{{ "{:,}".format(stats.approved_count) }} approved total</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card card-body shadow-sm">
+      <div class="small text-muted">Completed Adoptions</div>
+      <div class="fs-4 fw-semibold font-monospace text-success">{{ "{:,}".format(stats.adoption_count) }}</div>
+      <div class="small text-muted">1:1 linked to approved apps</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card card-body shadow-sm">
+      <div class="small text-muted">Zero-Application Animals</div>
+      <div class="fs-4 fw-semibold font-monospace">{{ "{:,}".format(stats.no_apps_count) }}</div>
+      <div class="small text-muted">{{ "{:,}".format(stats.medical_record_count) }} medical records</div>
+    </div>
+  </div>
+</div>
+
+<ul class="nav nav-tabs mb-3 small">
+  <li class="nav-item">
+    <a class="nav-link {% if sub_tab == 'queue' %}active fw-semibold{% endif %}" href="{{ url_for('staff_console', tab='queue', status=status_filter) }}">Application Queue</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if sub_tab == 'animals' %}active fw-semibold{% endif %}" href="{{ url_for('staff_console', tab='animals') }}">Longest Waiting Animals</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if sub_tab == 'adopters' %}active fw-semibold{% endif %}" href="{{ url_for('staff_console', tab='adopters') }}">Adopters Directory</a>
+  </li>
+</ul>
+
+{% if sub_tab == 'queue' %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+        <div class="btn-group btn-group-sm">
+          {% for st in ['pending', 'approved', 'rejected', 'all'] %}
+            <a href="{{ url_for('staff_console', tab='queue', status=st) }}"
+               class="btn {% if status_filter == st %}btn-dark{% else %}btn-outline-secondary{% endif %} text-capitalize">
+              {{ 'Pending (Oldest First)' if st == 'pending' else st }}
+            </a>
+          {% endfor %}
+        </div>
+        <span class="small font-monospace text-muted">{{ applications|length }} records</span>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Apply Date</th>
+                <th>Adopter</th>
+                <th>Animal</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if not applications %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No applications match this status filter.</td></tr>
+              {% endif %}
+              {% for app in applications %}
+                <tr class="{% if selected_app and selected_app.application_id == app.application_id %}table-success{% endif %}">
+                  <td class="font-monospace">
+                    <a href="{{ url_for('staff_console', tab='queue', status=status_filter, app_id=app.application_id) }}" class="text-decoration-none text-dark">
+                      #{{ app.application_id }}
+                    </a>
+                  </td>
+                  <td class="font-monospace">{{ app.apply_date }}</td>
+                  <td class="fw-medium">{{ app.adopter_name }}</td>
+                  <td>{{ app.animal_name }} <span class="text-muted">({{ app.species }})</span></td>
+                  <td>
+                    <span class="fw-semibold text-capitalize
+                      {% if app.status == 'approved' %}text-success
+                      {% elif app.status == 'rejected' %}text-danger
+                      {% else %}text-warning-emphasis{% endif %}">
+                      {{ app.status }}
+                    </span>
+                    {% if app.adoption_id %}
+                      <span class="text-muted">· Completed</span>
+                    {% elif app.status != 'rejected' and app.animal_status != 'available' %}
+                      <span class="text-warning-emphasis">· Animal Adopted</span>
+                    {% elif app.status == 'pending' and app.has_other_approved %}
+                      <span class="text-warning-emphasis">· Reserved</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card card-body shadow-sm">
+        {% if not selected_app %}
+          <p class="small text-muted text-center py-4 mb-0">Select an application to inspect contact details and take action.</p>
+        {% else %}
+          <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+            <div>
+              <div class="small font-monospace text-muted">Application #{{ selected_app.application_id }} · Applied {{ selected_app.apply_date }}</div>
+              <h2 class="h5 fw-semibold mb-0">{{ selected_app.adopter_name }}</h2>
+            </div>
+            <span class="small fw-semibold text-uppercase
+              {% if selected_app.status == 'approved' %}text-success
+              {% elif selected_app.status == 'rejected' %}text-danger
+              {% else %}text-warning-emphasis{% endif %}">
+              {{ selected_app.status }}
+            </span>
+          </div>
+
+          <div class="small mb-3">
+            <div class="fw-semibold text-uppercase text-muted mb-1">Adopter Contact &amp; Housing</div>
+            <div class="font-monospace">Phone: {{ selected_app.adopter_phone }} · Email: {{ selected_app.adopter_email }}</div>
+            <div>Address: {{ selected_app.adopter_address }}</div>
+            <div class="text-capitalize">Housing: {{ selected_app.housing_type }} · {{ 'Has yard' if selected_app.has_yard else 'No yard' }}</div>
+          </div>
+
+          <div class="border-top pt-3 small mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="fw-semibold text-uppercase text-muted">Requested Animal</span>
+              <a href="{{ url_for('animal_detail', animal_id=selected_app.animal_id) }}" class="text-success text-decoration-none">Open Animal &amp; Medical</a>
+            </div>
+            <div class="fw-semibold">{{ selected_app.animal_name }} <span class="font-monospace text-muted">(#{{ selected_app.animal_id }})</span></div>
+            <div class="text-muted">{{ selected_app.species }} · {{ selected_app.breed }} · Status: <strong class="text-capitalize">{{ selected_app.animal_status }}</strong></div>
+            <div class="text-muted">{{ selected_app.shelter_name }} · Listing Date: <span class="font-monospace">{{ selected_app.intake_date or 'Not recorded' }}</span></div>
+          </div>
+
+          {% if selected_app.status == 'pending' %}
+            <div class="border-top pt-3">
+              {% if selected_app.animal_status != 'available' %}
+                <div class="alert alert-warning small py-2 mb-2">
+                  This animal has already been adopted by another application (status: {{ selected_app.animal_status }}). This application cannot be approved.
+                </div>
+              {% elif selected_app.has_other_approved %}
+                <div class="alert alert-warning small py-2 mb-2">
+                  This animal is already reserved by another approved application. Only one approved application is allowed per animal.
+                </div>
+              {% endif %}
+              <div class="d-flex gap-2">
+                <form method="post" action="{{ url_for('decide_application', app_id=selected_app.application_id) }}" class="flex-fill">
+                  <input type="hidden" name="decision" value="approved" />
+                  <button type="submit" class="btn btn-sm btn-success w-100"
+                    {% if selected_app.animal_status != 'available' or selected_app.has_other_approved %}disabled{% endif %}>
+                    Approve Application
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('decide_application', app_id=selected_app.application_id) }}" class="flex-fill">
+                  <input type="hidden" name="decision" value="rejected" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger w-100">Reject Application</button>
+                </form>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if selected_app.adoption_id %}
+            <div class="border-top pt-3">
+              <div class="alert alert-success small mb-0">
+                <div class="fw-semibold">Adoption Completed (#{{ selected_app.adoption_id }})</div>
+                <div class="font-monospace">Date: {{ selected_app.adoption_date }} · Fee: NT${{ "%.2f"|format(selected_app.fee or 0) }}</div>
+              </div>
+            </div>
+          {% elif selected_app.status == 'approved' %}
+            <form method="post" action="{{ url_for('complete_adoption') }}" class="border-top pt-3">
+              <input type="hidden" name="application_id" value="{{ selected_app.application_id }}" />
+              <div class="small fw-semibold text-uppercase text-muted mb-2">Record Completed Adoption (Atomic Transaction)</div>
+              {% if selected_app.animal_status != 'available' %}
+                <div class="alert alert-warning small py-2 mb-2">
+                  This animal has already been adopted by another application (status: {{ selected_app.animal_status }}). This adoption transaction cannot be completed.
+                </div>
+              {% else %}
+                <p class="small text-muted mb-2">Inserts into adoption and marks animal adopted in one MySQL transaction.</p>
+              {% endif %}
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label small mb-1">Adoption Date</label>
+                  <input type="date" name="adoption_date" value="{{ today }}" min="{{ selected_app.apply_date }}" max="{{ today }}" required class="form-control form-control-sm"
+                    {% if selected_app.animal_status != 'available' %}disabled{% endif %} />
+                </div>
+                <div class="col-6">
+                  <label class="form-label small mb-1">Fee (NT$)</label>
+                  <input type="number" step="0.01" min="0" name="fee" value="200.00" required class="form-control form-control-sm"
+                    {% if selected_app.animal_status != 'available' %}disabled{% endif %} />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-sm btn-dark w-100"
+                {% if selected_app.animal_status != 'available' %}disabled{% endif %}>
+                {{ 'Animal Already Adopted — Cannot Complete' if selected_app.animal_status != 'available' else 'Complete Adoption Transaction' }}
+              </button>
+            </form>
+            {% if selected_app.animal_status == 'available' %}
+              <form method="post" action="{{ url_for('decide_application', app_id=selected_app.application_id) }}" class="border-top pt-3">
+                <input type="hidden" name="decision" value="release" />
+                <p class="small text-muted mb-2">If the adopter withdraws, cancel this approval to release the reservation. The application will be marked as rejected.</p>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel Approval and Release Reservation</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+{% elif sub_tab == 'animals' %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h2 class="h6 fw-semibold mb-3">Longest Waiting Available Animals (Top 5)</h2>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 small">
+          <thead class="table-light">
+            <tr><th>ID</th><th>Name</th><th>Species / Breed</th><th>Shelter</th><th>Listing Date</th><th class="text-end">Days Waiting</th></tr>
+          </thead>
+          <tbody>
+            {% for item in longest_waiting %}
+              <tr>
+                <td class="font-monospace text-muted">#{{ item.animal_id }}</td>
+                <td><a href="{{ url_for('animal_detail', animal_id=item.animal_id) }}" class="text-success text-decoration-none fw-medium">{{ item.name }}</a></td>
+                <td>{{ item.species }} · {{ item.breed }}</td>
+                <td>{{ item.shelter_name }}</td>
+                <td class="font-monospace">{{ item.intake_date }}</td>
+                <td class="text-end font-monospace fw-semibold">{{ "{:,}".format(item.days_in_shelter) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+{% else %}
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 small">
+        <thead class="table-light">
+          <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Housing</th><th class="text-end">Apps</th></tr>
+        </thead>
+        <tbody>
+          {% for ad in adopters %}
+            <tr>
+              <td class="font-monospace text-muted">#{{ ad.adopter_id }}</td>
+              <td class="fw-medium">{{ ad.name }}</td>
+              <td class="font-monospace">{{ ad.email }}</td>
+              <td class="font-monospace">{{ ad.phone }}</td>
+              <td>{{ ad.address }}</td>
+              <td class="text-capitalize">{{ ad.housing_type }} · {{ 'Yard' if ad.has_yard else 'No Yard' }}</td>
+              <td class="text-end font-monospace">{{ ad.app_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end border-bottom pb-3 mb-4 gap-3">
+  <div>
+    <h1 class="h3 fw-semibold mb-1">Available Animals Across Public Shelters</h1>
+    <p class="text-muted small mb-0">
+      Browse Taiwan Ministry of Agriculture shelter listings. Dates shown reflect each animal's official adoption listing date.
+    </p>
+  </div>
+  <div class="d-flex gap-4">
+    <div>
+      <div class="small text-muted">Available Matches</div>
+      <div class="fs-5 fw-semibold font-monospace">{{ "{:,}".format(open_available_count) }}</div>
+      {% if reserved_count > 0 %}
+        <div class="small text-warning-emphasis">{{ "{:,}".format(reserved_count) }} reserved</div>
+      {% endif %}
+    </div>
+    <div class="vr"></div>
+    <div>
+      <div class="small text-muted">Public Shelters</div>
+      <div class="fs-5 fw-semibold font-monospace">{{ shelters|length }}</div>
+    </div>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('browse') }}" class="card card-body mb-4 shadow-sm">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label small mb-1">Species</label>
+      <select name="species" class="form-select form-select-sm">
+        <option value="">All Species</option>
+        {% for sp in ['Dog', 'Cat', 'Other'] %}
+          <option value="{{ sp }}" {% if filters.species == sp %}selected{% endif %}>{{ sp }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small mb-1">Shelter</label>
+      <select name="shelter_id" class="form-select form-select-sm">
+        <option value="">All Shelters</option>
+        {% for s in shelters %}
+          <option value="{{ s.shelter_id }}" {% if filters.shelter_id == (s.shelter_id|string) %}selected{% endif %}>
+            {{ s.name }} ({{ s.available_count }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">Breed</label>
+      <select name="breed" class="form-select form-select-sm">
+        <option value="">All Breeds</option>
+        {% for b in breeds %}
+          <option value="{{ b.breed }}" {% if filters.breed == b.breed %}selected{% endif %}>{{ b.breed }} ({{ b.count }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">Search</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="ID, code, breed..." />
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1">Sort</label>
+      <select name="sort" class="form-select form-select-sm">
+        <option value="newest_listing" {% if filters.sort == 'newest_listing' %}selected{% endif %}>Newest Listing</option>
+        <option value="longest_waiting" {% if filters.sort == 'longest_waiting' %}selected{% endif %}>Longest Waiting</option>
+        <option value="id_asc" {% if filters.sort == 'id_asc' %}selected{% endif %}>Animal ID Asc</option>
+      </select>
+    </div>
+    <div class="col-md-1 d-grid">
+      <button type="submit" class="btn btn-sm btn-success">Filter</button>
+    </div>
+  </div>
+</form>
+
+{% if not animals %}
+  <div class="card card-body text-center py-5">
+    <p class="fw-semibold mb-1">No matching available animals</p>
+    <a href="{{ url_for('browse') }}" class="btn btn-sm btn-outline-secondary mt-2 align-self-center">Reset Filters</a>
+  </div>
+{% else %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    {% for animal in animals %}
+      <div class="col">
+        <a href="{{ url_for('animal_detail', animal_id=animal.animal_id) }}" class="card h-100 text-decoration-none text-dark shadow-sm">
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="min-w-0">
+                  <h2 class="h6 fw-semibold mb-1 text-truncate">{{ animal.name }}</h2>
+                  <div class="small text-muted">
+                    {{ animal.species }} · {{ animal.breed }} · {{ animal.sex or 'Unknown Sex' }}
+                  </div>
+                </div>
+                <div class="text-end flex-shrink-0">
+                  <div class="small font-monospace text-muted">#{{ animal.animal_id }}</div>
+                  {% if animal.is_reserved %}
+                    <div class="small fw-semibold text-warning-emphasis text-uppercase">Reserved</div>
+                  {% endif %}
+                </div>
+              </div>
+              <p class="small text-secondary mt-3 mb-0 text-truncate">{{ animal.shelter_name }}</p>
+            </div>
+            <div class="d-flex justify-content-between border-top pt-2 mt-3 small text-muted">
+              <span>Listing Date: {{ animal.intake_date or 'Not recorded' }}</span>
+              <span class="text-success fw-medium">View Details</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if total_pages > 1 %}
+    <nav class="d-flex justify-content-between align-items-center border-top pt-3 mt-4" aria-label="Pagination">
+      <div class="small text-muted">
+        Page <strong>{{ page }}</strong> of <strong>{{ total_pages }}</strong> ({{ "{:,}".format(total) }} matching records)
+      </div>
+      <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-secondary {% if page <= 1 %}disabled{% endif %}"
+           href="{{ url_for('browse', page=page-1, **filters) }}">Previous</a>
+        <a class="btn btn-outline-secondary {% if page >= total_pages %}disabled{% endif %}"
+           href="{{ url_for('browse', page=page+1, **filters) }}">Next</a>
+      </div>
+    </nav>
+  {% endif %}
+{% endif %}
+{% endblock %}

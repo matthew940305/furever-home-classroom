@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="border-bottom pb-3 mb-4">
+  <h1 class="h3 fw-semibold mb-1">Relational Database Schema &amp; Live SQL Queries</h1>
+  <p class="small text-muted mb-0">
+    MySQL 8.0+ BCNF relational database loaded from the 6 assignment CSVs with foreign key constraints and live read-only SQL execution.
+  </p>
+</div>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-2 mb-4">
+  {% for tbl, cnt in counts.items() %}
+    <div class="col">
+      <div class="card card-body py-2 px-3 shadow-sm">
+        <div class="small font-monospace text-muted">{{ tbl }}</div>
+        <div class="fs-5 fw-semibold font-monospace">{{ "{:,}".format(cnt) }}</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h6 fw-semibold mb-1">Custom SQL Query Console (Read-Only SELECT)</h2>
+    <p class="small text-muted mb-3">
+      {% if auth.role == 'staff' %}
+        Staff session active: you can query all 6 tables and <code>available_animals</code> (up to 200 rows per run).
+      {% else %}
+        Public/Adopter session: you can query <code>animal</code>, <code>shelter</code>, and <code>available_animals</code>. Sign in as Staff to query restricted tables.
+      {% endif %}
+    </p>
+    <form method="post" action="{{ url_for('database_explorer', q=qid) }}">
+      <textarea name="sql" rows="4" class="form-control font-monospace small bg-dark text-light mb-2"
+        placeholder="SELECT animal_id, name, species, breed FROM animal WHERE status = 'available' LIMIT 20;">{{ custom_sql }}</textarea>
+      <button type="submit" class="btn btn-sm btn-success">Run SQL Query</button>
+    </form>
+
+    {% if custom_error %}
+      <div class="alert alert-danger small mt-3 mb-0">{{ custom_error }}</div>
+    {% endif %}
+
+    {% if custom_rows is not none %}
+      <div class="table-responsive mt-3">
+        <table class="table table-sm table-bordered small mb-0">
+          <thead class="table-light">
+            <tr>{% for col in custom_columns %}<th class="font-monospace">{{ col }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in custom_rows %}
+              <tr>
+                {% for col in custom_columns %}
+                  <td class="font-monospace">{{ 'NULL' if row[col] is none else row[col] }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h6 fw-semibold mb-3">Five Assignment SQL Queries (Live Execution)</h2>
+    <div class="btn-group btn-group-sm flex-wrap mb-3">
+      {% for id, label in [('q1','Query 1'),('q2','Query 2'),('q3','Query 3'),('q4','Query 4'),('q5','Query 5')] %}
+        <a href="{{ url_for('database_explorer', q=id) }}"
+           class="btn {% if qid == id %}btn-dark{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="fw-semibold small mb-2">{{ query_title }}</div>
+    <pre class="bg-dark text-light p-3 rounded small font-monospace">{{ query_sql }}</pre>
+
+    {% if not preset_rows %}
+      <p class="small text-muted mb-0">No rows returned (Query 5 requires Adopter or Staff sign-in).</p>
+    {% else %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover small mb-0">
+          <thead class="table-light">
+            <tr>{% for col in preset_cols %}<th class="font-monospace">{{ col }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in preset_rows %}
+              <tr>
+                {% for col in preset_cols %}
+                  <td class="font-monospace">{{ 'NULL' if row[col] is none else row[col] }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

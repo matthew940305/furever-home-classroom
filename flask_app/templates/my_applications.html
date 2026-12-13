@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="border-bottom pb-3 mb-4">
+  <h1 class="h3 fw-semibold mb-1">My Adoption Applications</h1>
+  <p class="small text-muted mb-0">
+    Signed in as <strong>{{ auth.adopter_name }}</strong> · {{ auth.adopter_email }} (Adopter ID #{{ auth.adopter_id }})
+  </p>
+</div>
+
+{% if not applications %}
+  <div class="card card-body text-center py-5">
+    <p class="fw-semibold mb-1">No applications submitted yet</p>
+    <p class="small text-muted mb-3">Browse available shelter animals and click "Submit Application" to apply.</p>
+    <a href="{{ url_for('browse') }}" class="btn btn-sm btn-success align-self-center">Browse Pets</a>
+  </div>
+{% else %}
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 small">
+        <thead class="table-light">
+          <tr>
+            <th>App ID</th>
+            <th>Animal</th>
+            <th>Shelter</th>
+            <th>Apply Date</th>
+            <th>Status</th>
+            <th>Completion Date</th>
+            <th class="text-end">Fee (NT$)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td class="font-monospace text-muted">#{{ app.application_id }}</td>
+              <td>
+                <a href="{{ url_for('animal_detail', animal_id=app.animal_id) }}" class="fw-medium text-success text-decoration-none">
+                  {{ app.animal_name }}
+                </a>
+                <div class="text-muted">{{ app.species }} · {{ app.breed }}</div>
+              </td>
+              <td>{{ app.shelter_name }}</td>
+              <td class="font-monospace">{{ app.apply_date }}</td>
+              <td>
+                <span class="fw-semibold text-capitalize
+                  {% if app.status == 'approved' %}text-success
+                  {% elif app.status == 'rejected' %}text-danger
+                  {% else %}text-warning-emphasis{% endif %}">
+                  {{ app.status }}
+                </span>
+                {% if not app.adoption_id and app.status != 'rejected' and app.animal_status == 'adopted' %}
+                  <div class="text-warning-emphasis">Adopted by another application</div>
+                {% endif %}
+              </td>
+              <td class="font-monospace">{{ app.adoption_date or '—' }}</td>
+              <td class="text-end font-monospace">{{ "%.2f"|format(app.fee) if app.fee is not none else '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

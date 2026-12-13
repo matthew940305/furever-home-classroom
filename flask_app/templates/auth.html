@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h5 fw-semibold mb-1">Account Sign In</h1>
+        <p class="small text-muted mb-3">
+          Sign in as an adopter to apply and track statuses, or as staff to review applications.
+        </p>
+
+        <ul class="nav nav-pills nav-fill mb-3 small">
+          <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'adopter' %}active bg-success{% endif %}" href="{{ url_for('auth_page', tab='adopter', next=next_url) }}">Adopter Sign In</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'register' %}active bg-success{% endif %}" href="{{ url_for('auth_page', tab='register', next=next_url) }}">New Adopter</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if active_tab == 'staff' %}active bg-dark{% endif %}" href="{{ url_for('auth_page', tab='staff', next=next_url) }}">Staff Access</a>
+          </li>
+        </ul>
+
+        {% if active_tab == 'adopter' %}
+          <form method="post" action="{{ url_for('login_adopter') }}" class="vstack gap-3">
+            <input type="hidden" name="next" value="{{ next_url }}" />
+            <div>
+              <label class="form-label small fw-medium">Registered Email</label>
+              <input type="email" name="email" value="adopter001@example.invalid" required class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-success w-100">Sign In as Adopter</button>
+          </form>
+
+          <div class="border rounded bg-light p-3 mt-3">
+            <div class="small text-muted mb-2">Quick test accounts from seeded adopter records:</div>
+            <div class="d-flex flex-wrap gap-2">
+              {% for aid in [1, 2, 41] %}
+                <form method="post" action="{{ url_for('login_adopter') }}">
+                  <input type="hidden" name="adopter_id" value="{{ aid }}" />
+                  <input type="hidden" name="next" value="{{ next_url }}" />
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Adopter #{{ "%03d"|format(aid) }}</button>
+                </form>
+              {% endfor %}
+            </div>
+          </div>
+
+        {% elif active_tab == 'register' %}
+          <form method="post" action="{{ url_for('register_adopter') }}" class="vstack gap-2">
+            <div>
+              <label class="form-label small fw-medium mb-1">Full Name</label>
+              <input type="text" name="name" required class="form-control form-control-sm" placeholder="Lin Mei-Hua" />
+            </div>
+            <div>
+              <label class="form-label small fw-medium mb-1">Phone</label>
+              <input type="text" name="phone" required class="form-control form-control-sm" placeholder="0912-345-678" />
+            </div>
+            <div>
+              <label class="form-label small fw-medium mb-1">Email Address</label>
+              <input type="email" name="email" required class="form-control form-control-sm" placeholder="meihua@example.com" />
+            </div>
+            <div>
+              <label class="form-label small fw-medium mb-1">Residential Address</label>
+              <input type="text" name="address" required class="form-control form-control-sm" placeholder="No. 100, Section 2, Ren'ai Rd, Taipei" />
+            </div>
+            <div class="row g-2 align-items-center">
+              <div class="col-6">
+                <label class="form-label small fw-medium mb-1">Housing Type</label>
+                <select name="housing_type" class="form-select form-select-sm">
+                  <option value="apartment">Apartment</option>
+                  <option value="house">House</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="col-6 pt-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="has_yard" id="hasYard" />
+                  <label class="form-check-label small" for="hasYard">Has fenced yard</label>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success w-100 mt-2">Create Adopter Account</button>
+          </form>
+
+        {% else %}
+          <form method="post" action="{{ url_for('login_staff') }}" class="vstack gap-3">
+            <input type="hidden" name="next" value="{{ next_url }}" />
+            <div>
+              <label class="form-label small fw-medium">Staff Display Name</label>
+              <input type="text" name="staff_name" value="Shelter Coordinator" required class="form-control" />
+            </div>
+            <div>
+              <label class="form-label small fw-medium">Authorization Code</label>
+              <input type="password" name="staff_code" value="STAFF-2026" required class="form-control font-monospace" />
+              <div class="form-text">Demo staff authorization code: <code>STAFF-2026</code></div>
+            </div>
+            <button type="submit" class="btn btn-dark w-100">Sign In as Shelter Staff</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

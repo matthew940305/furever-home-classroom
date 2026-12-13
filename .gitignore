@@ -9,3 +9,5 @@ coverage/
 .pnpm-store/
 .classroom/
 data/
+__pycache__/
+.venv/
