@@ -1,0 +1,101 @@
+animal_id,record_no,record_type,visit_date,diagnosis,treatment,cost
+28973,1,checkup,2018-03-24,Routine intake exam,Observation,0.00
+28973,2,vaccination,2018-03-28,Preventive care,Demo vaccine entry,300.00
+29239,1,checkup,2016-01-20,Routine intake exam,Observation,0.00
+29239,2,vaccination,2016-01-24,Preventive care,Demo vaccine entry,300.00
+31255,1,checkup,2021-04-12,Routine intake exam,Observation,0.00
+31255,2,vaccination,2021-04-16,Preventive care,Demo vaccine entry,300.00
+31442,1,checkup,2017-10-16,Routine intake exam,Observation,0.00
+31442,2,vaccination,2017-10-20,Preventive care,Demo vaccine entry,300.00
+36310,1,checkup,2018-07-18,Routine intake exam,Observation,0.00
+36310,2,vaccination,2018-07-22,Preventive care,Demo vaccine entry,300.00
+37762,1,checkup,2018-03-13,Routine intake exam,Observation,0.00
+37762,2,vaccination,2018-03-17,Preventive care,Demo vaccine entry,300.00
+43221,1,checkup,2018-04-04,Routine intake exam,Observation,0.00
+43221,2,vaccination,2018-04-08,Preventive care,Demo vaccine entry,300.00
+53539,1,checkup,2018-06-23,Routine intake exam,Observation,0.00
+53539,2,vaccination,2018-06-27,Preventive care,Demo vaccine entry,300.00
+97581,1,checkup,2019-05-11,Routine intake exam,Observation,0.00
+97581,2,vaccination,2019-05-15,Preventive care,Demo vaccine entry,300.00
+137719,1,checkup,2021-04-12,Routine intake exam,Observation,0.00
+137719,2,vaccination,2021-04-16,Preventive care,Demo vaccine entry,300.00
+147735,1,checkup,2020-03-08,Routine intake exam,Observation,0.00
+147735,2,vaccination,2020-03-12,Preventive care,Demo vaccine entry,300.00
+225299,1,checkup,2021-10-02,Routine intake exam,Observation,0.00
+225299,2,vaccination,2021-10-06,Preventive care,Demo vaccine entry,300.00
+262807,1,checkup,2022-07-05,Routine intake exam,Observation,0.00
+262807,2,vaccination,2022-07-09,Preventive care,Demo vaccine entry,300.00
+301624,1,checkup,2023-10-03,Routine intake exam,Observation,0.00
+301624,2,vaccination,2023-10-07,Preventive care,Demo vaccine entry,300.00
+318799,1,checkup,2023-08-07,Routine intake exam,Observation,0.00
+318799,2,vaccination,2023-08-11,Preventive care,Demo vaccine entry,300.00
+322802,1,checkup,2023-08-29,Routine intake exam,Observation,0.00
+322802,2,vaccination,2023-09-02,Preventive care,Demo vaccine entry,300.00
+343909,1,checkup,2024-03-23,Routine intake exam,Observation,0.00
+343909,2,vaccination,2024-03-27,Preventive care,Demo vaccine entry,300.00
+349856,1,checkup,2024-03-12,Routine intake exam,Observation,0.00
+349856,2,vaccination,2024-03-16,Preventive care,Demo vaccine entry,300.00
+354335,1,checkup,2024-04-18,Routine intake exam,Observation,0.00
+354335,2,vaccination,2024-04-22,Preventive care,Demo vaccine entry,300.00
+370269,1,checkup,2024-08-29,Routine intake exam,Observation,0.00
+370269,2,vaccination,2024-09-02,Preventive care,Demo vaccine entry,300.00
+374647,1,checkup,2024-10-03,Routine intake exam,Observation,0.00
+374647,2,vaccination,2024-10-07,Preventive care,Demo vaccine entry,300.00
+391408,1,checkup,2025-09-02,Routine intake exam,Observation,0.00
+391408,2,vaccination,2025-09-06,Preventive care,Demo vaccine entry,300.00
+395638,1,checkup,2025-03-13,Routine intake exam,Observation,0.00
+395638,2,vaccination,2025-03-17,Preventive care,Demo vaccine entry,300.00
+416055,1,checkup,2025-07-30,Routine intake exam,Observation,0.00
+416055,2,vaccination,2025-08-03,Preventive care,Demo vaccine entry,300.00
+419583,1,checkup,2025-09-08,Routine intake exam,Observation,0.00
+419583,2,vaccination,2025-09-12,Preventive care,Demo vaccine entry,300.00
+422019,1,checkup,2025-09-13,Routine intake exam,Observation,0.00
+422019,2,vaccination,2025-09-17,Preventive care,Demo vaccine entry,300.00
+422231,1,checkup,2025-09-30,Routine intake exam,Observation,0.00
+422231,2,vaccination,2025-10-04,Preventive care,Demo vaccine entry,300.00
+423204,1,checkup,2025-11-01,Routine intake exam,Observation,0.00
+423204,2,vaccination,2025-11-05,Preventive care,Demo vaccine entry,300.00
+426864,1,checkup,2025-10-23,Routine intake exam,Observation,0.00
+426864,2,vaccination,2025-10-27,Preventive care,Demo vaccine entry,300.00
+434953,1,checkup,2025-12-18,Routine intake exam,Observation,0.00
+434953,2,vaccination,2025-12-22,Preventive care,Demo vaccine entry,300.00
+437926,1,checkup,2026-01-08,Routine intake exam,Observation,0.00
+437926,2,vaccination,2026-01-12,Preventive care,Demo vaccine entry,300.00
+441624,1,checkup,2026-02-05,Routine intake exam,Observation,0.00
+441624,2,vaccination,2026-02-09,Preventive care,Demo vaccine entry,300.00
+445424,1,checkup,2026-03-14,Routine intake exam,Observation,0.00
+445424,2,vaccination,2026-03-18,Preventive care,Demo vaccine entry,300.00
+446068,1,checkup,2026-04-14,Routine intake exam,Observation,0.00
+446068,2,vaccination,2026-04-18,Preventive care,Demo vaccine entry,300.00
+447666,1,checkup,2026-03-28,Routine intake exam,Observation,0.00
+447666,2,vaccination,2026-04-01,Preventive care,Demo vaccine entry,300.00
+455728,1,checkup,2026-05-19,Routine intake exam,Observation,0.00
+455728,2,vaccination,2026-05-23,Preventive care,Demo vaccine entry,300.00
+456413,1,checkup,2026-06-06,Routine intake exam,Observation,0.00
+456413,2,vaccination,2026-06-10,Preventive care,Demo vaccine entry,300.00
+456459,1,checkup,2026-06-07,Routine intake exam,Observation,0.00
+456459,2,vaccination,2026-06-11,Preventive care,Demo vaccine entry,300.00
+458047,1,checkup,2026-06-21,Routine intake exam,Observation,0.00
+458047,2,vaccination,2026-06-25,Preventive care,Demo vaccine entry,300.00
+458637,1,checkup,2026-07-04,Routine intake exam,Observation,0.00
+458637,2,vaccination,2026-07-08,Preventive care,Demo vaccine entry,300.00
+462483,1,checkup,2026-09-23,Routine intake exam,Observation,0.00
+462483,2,vaccination,2026-09-27,Preventive care,Demo vaccine entry,300.00
+463509,1,checkup,2026-10-10,Routine intake exam,Observation,0.00
+463509,2,vaccination,2026-10-14,Preventive care,Demo vaccine entry,300.00
+464286,1,checkup,2026-08-13,Routine intake exam,Observation,0.00
+464286,2,vaccination,2026-08-17,Preventive care,Demo vaccine entry,300.00
+465252,1,checkup,2026-08-21,Routine intake exam,Observation,0.00
+465252,2,vaccination,2026-08-25,Preventive care,Demo vaccine entry,300.00
+465296,1,checkup,2026-08-21,Routine intake exam,Observation,0.00
+465296,2,vaccination,2026-08-25,Preventive care,Demo vaccine entry,300.00
+467147,1,checkup,2026-09-08,Routine intake exam,Observation,0.00
+467147,2,vaccination,2026-09-12,Preventive care,Demo vaccine entry,300.00
+467275,1,checkup,2026-09-09,Routine intake exam,Observation,0.00
+467275,2,vaccination,2026-09-13,Preventive care,Demo vaccine entry,300.00
+468525,1,checkup,2026-10-06,Routine intake exam,Observation,0.00
+468525,2,vaccination,2026-10-10,Preventive care,Demo vaccine entry,300.00
+469149,1,checkup,2026-09-24,Routine intake exam,Observation,0.00
+469149,2,vaccination,2026-09-28,Preventive care,Demo vaccine entry,300.00
+471621,1,checkup,2026-10-17,Routine intake exam,Observation,0.00
+471621,2,vaccination,2026-10-21,Preventive care,Demo vaccine entry,300.00
